@@ -33,6 +33,8 @@ return [
     */
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'cache_expiration_minutes' => (int) env('CACHE_EXPIRATION_MINUTES', 10),
+    'auth_expiration_days' => (int) env('AUTH_EXPIRATION_DAYS', 1),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
