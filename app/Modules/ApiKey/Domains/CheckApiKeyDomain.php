@@ -1,5 +1,5 @@
 <?php
-namespace App\Modules\ApiKey\Domain;
+namespace App\Modules\ApiKey\Domains;
 use Illuminate\Support\Facades\Log;
 //import ApiKey Repository
 use App\Modules\ApiKey\Repositories\ApiKeyRepository;

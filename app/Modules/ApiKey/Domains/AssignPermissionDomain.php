@@ -1,5 +1,5 @@
 <?php
-namespace App\Modules\ApiKey\Domain;
+namespace App\Modules\ApiKey\Domains;
 use Illuminate\Support\Facades\Log;
 //import ApiKey Repository
 use App\Modules\ApiKey\Repositories\ApiKeyRepository;
@@ -10,10 +10,10 @@ class AssignPermissionDomain
         protected ApiKeyRepository $apiKeyRepo
     ) {}
 
-    public function execute($userId,  $apiKeyID, $setsPermision, $isRegularUser): array
+    public function execute($userId,  $apiKeyHash, $setsPermision, $isRegularUser): array
     {
        
-            $apiKey = $this->apiKeyRepo->findById($apiKeyID);
+            $apiKey = $this->apiKeyRepo->validate($apiKeyHash);
             if (!$apiKey) {
                 return [
                     'SUCCESS' => false,
@@ -41,7 +41,7 @@ class AssignPermissionDomain
             }
 
 
-            $this->apiKeyRepo->updatePermissions($apiKeyID, $setsPermision);
+            $this->apiKeyRepo->updatePermissions($apiKeyHash, $setsPermision);
             
             // Step 2 - Return Success  
             return [

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 //import CreateApiKeyDomain Domain 
-use App\Modules\ApiKey\Domain\CreateApiKeyDomain;
+use App\Modules\ApiKey\Domains\CreateApiKeyDomain;
 //import From another Module 
 use App\Modules\User\UseCases\VerifyUserUseCase;
 

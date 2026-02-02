@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 //import ChangePassword Domain 
-use App\Modules\User\Domain\ChangePasswordDomain;
+use App\Modules\User\Domains\ChangePasswordDomain;
 
 class ChangePasswordUseCase
 {

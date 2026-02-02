@@ -25,6 +25,9 @@ class ApiKeyRepository
             $plainKey = Str::random(64);
             $keyHash  = hash('sha256', $plainKey);
 
+            // Use default expiration if none provided (e.g., 30 days from now)
+            $expiresAt = $expiresAt ?? Carbon::now()->addDays(30);
+
             ApiKeyModel::create([
                 'user_id'     => $userId,
                 'name'        => $name,
@@ -43,6 +46,7 @@ class ApiKeyRepository
             throw $e;
         }
     }
+
 
     /**
      * Get API keys for a specific user (masked)
@@ -66,10 +70,10 @@ class ApiKeyRepository
     /**
      * Revoke an API key
      */
-    public function revoke(int $apiKeyId)
+    public function revoke(string $apiKeyHash)
     {
         try {
-            $apiKey = ApiKeyModel::findOrFail($apiKeyId);
+            $apiKey =  ApiKeyModel::where('key_hash', $apiKeyHash)->firstOrFail(); 
             $apiKey->is_revoked = true;
             $apiKey->save();
 
@@ -78,7 +82,7 @@ class ApiKeyRepository
             return $apiKey;
         } catch (\Throwable $e) {
             Log::error('Failed to revoke API key', [
-                'api_key_id' => $apiKeyId,
+                'api_key_id' => $apiKeyHash,
                 'error'      => $e->getMessage(),
             ]);
             throw $e;
@@ -119,17 +123,17 @@ class ApiKeyRepository
     /**
      * Assign permissions to API key
      */
-    public function updatePermissions(int $apiKeyId, array $permissions): bool
+    public function updatePermissions(string $apiKeyHash, array $permissions): bool
     {
         try {
-            $apiKey = ApiKeyModel::findOrFail($apiKeyId);
+            $apiKey =  ApiKeyModel::where('key_hash', $apiKeyHash)->firstOrFail();
             $apiKey->permissions = $permissions;
             $apiKey->save();
 
             return true;
         } catch (\Throwable $e) {
             Log::error('Failed to update API key permissions', [
-                'api_key_id' => $apiKeyId,
+                'api_key_id' => $apiKeyHash,
                 'error'      => $e->getMessage(),
             ]);
             throw $e;
@@ -139,7 +143,7 @@ class ApiKeyRepository
     /**
      * Validate API key (used by middleware)
      */
-    public function validate(string $plainKey): ?ApiKeyModel
+    public function validateByHasg(string $plainKey): ?ApiKeyModel
     {
         $keyHash = hash('sha256', $plainKey);
 
@@ -157,6 +161,47 @@ class ApiKeyRepository
             }
         );
     }
+    public function validate(string $apiKeyHash): ?ApiKeyModel
+    {
+        return Cache::remember(
+            "api_key:{$apiKeyHash}",
+            60,
+            function () use ($apiKeyHash) {
+                return ApiKeyModel::where('key_hash', $apiKeyHash)
+                    ->where('is_revoked', false)
+                    ->where(function ($q) {
+                        $q->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', now());
+                    })
+                    ->first();
+            }
+        );
+    }
+
+    public function revokeByKey(string $apiKeyHash)
+    {
+        try {
+            // Do NOT hash it again
+            $apiKey = ApiKeyModel::where('key_hash', $apiKeyHash)->firstOrFail();
+
+            $apiKey->is_revoked = true;
+            $apiKey->save();
+
+            Cache::forget("api_key:{$apiKeyHash}");
+
+            return $apiKey;
+        } catch (\Throwable $e) {
+            Log::error('Failed to revoke API key', [
+                'api_key_hash' => $apiKeyHash,
+                'error'        => $e->getMessage(),
+            ]);
+            throw $e;
+        }
+    }
+
+
+
+
 
     /**
      * Update last-used timestamp
@@ -190,5 +235,71 @@ class ApiKeyRepository
             return null;
         }
     }
+
+
+    /**
+     * Rotate API key by plain key
+     */
+    public function rotateByKey(string $plainKey): string
+    {
+        try {
+            return DB::transaction(function () use ($plainKey) {
+                $keyHash = hash('sha256', $plainKey);
+                $apiKey = ApiKeyModel::where('key_hash', $keyHash)->firstOrFail();
+
+                $newPlainKey = Str::random(64);
+                $newHash = hash('sha256', $newPlainKey);
+
+                Cache::forget("api_key:{$keyHash}");
+
+                $apiKey->key_hash = $newHash;
+                $apiKey->last_used_at = null;
+                $apiKey->save();
+
+                return $newPlainKey;
+            });
+        } catch (\Throwable $e) {
+            Log::error('Failed to rotate API key', [
+                'plain_key' => $plainKey,
+                'error'     => $e->getMessage(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Rotate API key by its hash (do NOT hash input again)
+     * Returns new plaintext key
+     */
+    public function rotateByHash(string $apiKeyHash): string
+    {
+        try {
+            return DB::transaction(function () use ($apiKeyHash) {
+                // Find by hash directly
+                $apiKey =  ApiKeyModel::where('key_hash', $apiKeyHash) ->first(); 
+
+                // Generate new plaintext key
+                $newPlainKey = Str::random(64);
+                $newHash     = hash('sha256', $newPlainKey);
+
+                // Clear cache for old key
+                Cache::forget("api_key:{$apiKeyHash}");
+
+                // Update DB
+                $apiKey->key_hash = $newHash;
+                $apiKey->last_used_at = null;
+                $apiKey->save();
+
+                return $newHash; // Return the new plain key to client
+            });
+        } catch (\Throwable $e) {
+            Log::error('Failed to rotate API key', [
+                'api_key_hash' => $newHash,
+                'error'        => $e->getMessage(),
+            ]);
+            throw $e;
+        }
+    }
+
 
 }

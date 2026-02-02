@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 //import CreateAdminDomain Domain 
-use App\Modules\User\Domain\CreateAdminDomain;
+use App\Modules\User\Domains\CreateAdminDomain;
 
 class CreateAdminUseCase
 {

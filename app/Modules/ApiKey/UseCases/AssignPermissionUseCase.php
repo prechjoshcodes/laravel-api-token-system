@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 //import CreateApiKeyDomain Domain 
-use App\Modules\ApiKey\Domain\AssignPermissionDomain;
+use App\Modules\ApiKey\Domains\AssignPermissionDomain;
 //import From another Module 
 use App\Modules\User\UseCases\VerifyUserUseCase;
 
@@ -30,13 +30,13 @@ class AssignPermissionUseCase
                 'setsPermision' => $setsPermision,
             ],
             [
-                'apiKeyID' => ['required', 'exists:api_keys,id'], 
+                'apiKeyID' => ['required', 'string', 'size:64'], 
                 'setsPermision' => ['required', 'array', 'min:1', ],
                 'setsPermision.*' => ['string', Rule::in([ 'read','write','delete','rotate', ]),],
             ],
             [
-                'apiKeyID.required' => 'API key ID is required.',
-                'apiKeyID.exists' => 'No API key with such ID',
+                'apiKeyID.required' => 'API key is required.',
+                'apiKeyID.size'     => 'API key must be 64 characters long.',
 
                 'setsPermision.required' => 'At least one permission must be provided.',
                 'setsPermision.array'    => 'Permissions must be an array.',

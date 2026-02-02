@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 //import CreateApiKeyDomain Domain 
-use App\Modules\ApiKey\Domain\RevokeApiKeyDomain;
+use App\Modules\ApiKey\Domains\RevokeApiKeyDomain;
 //import From another Module 
 use App\Modules\User\UseCases\VerifyUserUseCase;
 
@@ -24,19 +24,18 @@ class RevokeApiKeyUseCase
         $isRegularUser = $checkUserResult['SUCCESS'];
 
         // Step 2 — Validate request
-       $validator = Validator::make(
+        $validator = Validator::make(
             [
-                'apiKeyID' => $apiKeyID,
+                'apiKey' => $apiKeyID,
             ],
             [
-                'apiKeyID' => ['required', 'exists:api_keys,id'], 
+                'apiKey' => ['required', 'string', 'size:64'], 
             ],
             [
-                'apiKeyID.required' => 'API key ID is required.',
-                'apiKeyID.exists' => 'No API key with such ID',
+                'apiKey.required' => 'API key is required.',
+                'apiKey.size'     => 'API key must be 64 characters long.',
             ]
         );
-
 
         // Step 2 — Handle validation failure
         if ($validator->fails()) {

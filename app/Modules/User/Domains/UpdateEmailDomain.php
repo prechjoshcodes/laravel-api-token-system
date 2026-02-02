@@ -18,7 +18,7 @@ class UpdateEmailDomain
             if(!$userIsUpdated){
                  Log::error("Update Email failed at Domain level, which is not suppose to be so.", [
                     'UserID' =>  $userID ?? null,
-                    'Email' => $email,
+                    'Email' => $email ?? null,
                  ]);
                  return [
                         'SUCCESS' => false,

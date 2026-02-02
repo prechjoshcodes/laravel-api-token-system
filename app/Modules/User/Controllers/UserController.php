@@ -88,7 +88,7 @@ class UserController extends Controller
 
         //step 3 - Send the request to the Update Email UseCase
         try {
-            $result = $updateEmailUseCase->handle($userId, $request->txtEmail);
+            $result = $updateEmailUseCase->handle($userId, $request->input('txtEmail'));
         } catch (\Throwable $e) {
             Log::error("Update Email failed at controller level.", [
                 'user_id' =>  $userId ?? null,
@@ -124,7 +124,7 @@ class UserController extends Controller
 
         //step 3 - Send the request to the Change Passsword UseCase
         try {
-            $result = $changePasswordUseCase->handle($userId, $request->txtOldPassword, $request->txtNewPassword);
+            $result = $changePasswordUseCase->handle($userId, $request->input('txtOldPassword'), $request->input('txtNewPassword'));
         } catch (\Throwable $e) {
             Log::error("Change Password failed at controller level.", [
                 'user_id' =>  $userId ?? null,
@@ -163,7 +163,7 @@ class UserController extends Controller
 
         //step 3 - Send the request to the Change Passsword UseCase
         try {
-            $result = $createAdminUseCase->handle($userId, $request->txtEmail, $request->txtPassword);
+            $result = $createAdminUseCase->handle($userId,  $request->input('txtEmail'),   $request->input('txtPassword'));
         } catch (\Throwable $e) {
             Log::error("Creation of Admin account failed at controller level.", [
                 'user_id' =>  $userId ?? null,
@@ -177,6 +177,7 @@ class UserController extends Controller
                 'MESSAGE' => 'An unexpected error occurred. Please try again later. ',
             ], 500);
         }
+        
 
          // Step 4 --- GET & Return HTTP RESPONSE 
         $statusCode = (int) $result['STATUS_CODE'];

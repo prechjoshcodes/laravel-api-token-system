@@ -14,7 +14,7 @@ class UpdateEmailUseCase
         protected UpdateEmailDomain $updateEmailDomain,
     ) {}
 
-    public function handle($userId,  $txtEmail): array
+    public function handle($userId, $txtEmail): array
     {
         // Step 1 — Validate request
         $validator = Validator::make(

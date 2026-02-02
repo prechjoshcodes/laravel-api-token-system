@@ -55,7 +55,7 @@ class SessionRepository
                     return null;
                 }
                 // Hydrate as real Eloquent model
-                return SessionModel::newFromBuilder($cached);
+                return SessionModel::find($cached['id']);
             }
             
             //️ 2. --- Fallback to DB

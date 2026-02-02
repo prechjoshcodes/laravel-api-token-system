@@ -1,7 +1,7 @@
 <?php
 namespace App\Modules\User\UseCases;
 //Call Domain Classes
-use App\Modules\User\Domain\VerifyAdminDomain;
+use App\Modules\User\Domains\VerifyAdminDomain;
 
 class VerifyAdminUseCase
 {

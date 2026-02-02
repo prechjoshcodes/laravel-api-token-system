@@ -3,7 +3,7 @@
 namespace App\Modules\ApiKey\UseCases;
 
 //import CreateApiKeyDomain Domain 
-use App\Modules\ApiKey\Domain\ViewUserApiKeysDomain;
+use App\Modules\ApiKey\Domains\ViewUserApiKeysDomain;
 //import From another Module 
 use App\Modules\User\UseCases\VerifyUserUseCase;
 

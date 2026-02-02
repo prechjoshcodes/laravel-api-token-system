@@ -15,7 +15,11 @@ class AuthorizeAdmin
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, VerifyAdminUseCase $verifyAdminUseCase): Response
+      public function __construct(
+        protected VerifyAdminUseCase $verifyAdminUseCase
+    ) {}
+
+    public function handle(Request $request, Closure $next): Response
     {
         // Step 1 --- Passed Authentication Middleware 
         // NOTE: To use this Middleware, the AuthenticationSession 
@@ -41,7 +45,7 @@ class AuthorizeAdmin
 
         // Step 4. --- Call the UseCase that VerifyAdminAuthorization 
         try {
-            $result = $verifyAdminUseCase->handle(userId: $userId,);
+            $result = $this->verifyAdminUseCase->handle(userId: $userId,);
         } catch (\Throwable $e) {
              Log::error("Authorization of Admin failed at Middleware level Check. ", [
                 'user_id'=> $userId,
